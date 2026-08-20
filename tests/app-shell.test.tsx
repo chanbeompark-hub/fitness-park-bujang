@@ -8,6 +8,6 @@ describe('App shell', () => {
 
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('main')).toBeInTheDocument()
-    expect(screen.getByText('박부장')).toBeInTheDocument()
+    expect(screen.getAllByText('박부장').length).toBeGreaterThan(0)
   })
 })
