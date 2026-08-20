@@ -9,6 +9,7 @@ import { Problems } from '../components/Problems'
 import { Programs } from '../components/Programs'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
+import { Diagnostic } from '../features/diagnostic/Diagnostic'
 
 export function App() {
   return (
@@ -21,10 +22,7 @@ export function App() {
         <GrowthLoop />
         <PlatformEcosystem />
         <CaseStudies />
-        <section className="diagnostic-placeholder" id="diagnostic" aria-labelledby="diagnostic-placeholder-title">
-          <p className="eyebrow">FREE GROWTH DIAGNOSTIC</p>
-          <h2 id="diagnostic-placeholder-title">지금 성장을 막는 구간부터 찾으세요.</h2>
-        </section>
+        <Diagnostic />
         <Programs />
         <About />
         <FinalCta />
