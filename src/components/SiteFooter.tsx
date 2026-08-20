@@ -1,16 +1,41 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
 export function SiteFooter() {
   const [isPrivacyOpen, setPrivacyOpen] = useState(false)
+  const privacyTriggerRef = useRef<HTMLButtonElement>(null)
+  const privacyDialogRef = useRef<HTMLElement>(null)
+
+  function trapDialogFocus(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key !== 'Tab' || !privacyDialogRef.current) return
+    const focusable = Array.from(privacyDialogRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ))
+    if (focusable.length === 0) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
 
   useEffect(() => {
     if (!isPrivacyOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') setPrivacyOpen(false)
     }
     document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.body.style.overflow = previousOverflow
+      privacyTriggerRef.current?.focus()
+    }
   }, [isPrivacyOpen])
 
   return (
@@ -19,7 +44,7 @@ export function SiteFooter() {
         <a className="brand" href="#top">박부장<span>.</span></a>
         <p>Fitness Business Operator · FITNESS GROWTH OS</p>
         <a href="mailto:pcbpcb1990@gmail.com">pcbpcb1990@gmail.com</a>
-        <button type="button" onClick={() => setPrivacyOpen(true)}>개인정보 처리방침</button>
+        <button ref={privacyTriggerRef} type="button" onClick={() => setPrivacyOpen(true)}>개인정보 처리방침</button>
         <small>© 2026 박부장. All rights reserved.</small>
       </footer>
 
@@ -27,8 +52,8 @@ export function SiteFooter() {
         <div className="privacy-modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setPrivacyOpen(false)
         }}>
-          <section className="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-policy-title">
-            <button className="privacy-close" type="button" aria-label="처리방침 닫기" onClick={() => setPrivacyOpen(false)}><X /></button>
+          <section ref={privacyDialogRef} className="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-policy-title" onKeyDown={trapDialogFocus}>
+            <button autoFocus className="privacy-close" type="button" aria-label="처리방침 닫기" onClick={() => setPrivacyOpen(false)}><X /></button>
             <p className="eyebrow blue">PRIVACY POLICY</p>
             <h2 id="privacy-policy-title">개인정보 처리방침</h2>
             <p className="policy-date">시행일: 2026년 8월 20일</p>

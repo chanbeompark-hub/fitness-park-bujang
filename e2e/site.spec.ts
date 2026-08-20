@@ -47,3 +47,48 @@ test('reduced motion removes smooth scrolling', async ({ page }) => {
   await page.goto('/')
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto')
 })
+
+test('320px layout does not force a wider body and keeps the privacy control touch friendly', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html { overflow-y: scroll; scrollbar-gutter: stable; }' })
+
+  expect(await page.evaluate(() => getComputedStyle(document.body).minWidth)).toBe('0px')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  )
+  const privacyButtonHeight = await page.getByRole('button', { name: '개인정보 처리방침' }).evaluate((button) =>
+    button.getBoundingClientRect().height,
+  )
+  expect(privacyButtonHeight).toBeGreaterThanOrEqual(44)
+})
+
+test('mobile header names the diagnostic action instead of showing a misleading menu icon', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+
+  const mobileDiagnostic = page.getByRole('link', { name: '무료 진단' })
+  await expect(mobileDiagnostic).toBeVisible()
+  await expect(mobileDiagnostic).toContainText('무료 진단')
+  await expect(mobileDiagnostic).toHaveAttribute('href', '#diagnostic')
+})
+
+test('privacy dialog traps keyboard focus and restores page state on Escape', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: '개인정보 처리방침' })
+  await trigger.click()
+
+  const dialog = page.getByRole('dialog', { name: '개인정보 처리방침' })
+  const close = dialog.getByRole('button', { name: '처리방침 닫기' })
+  const email = dialog.getByRole('link', { name: 'pcbpcb1990@gmail.com' })
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(email).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Escape')
+
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('auto')
+})

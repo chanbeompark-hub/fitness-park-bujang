@@ -2,7 +2,7 @@
   :root { --page: calc(100vw - 48px); }
   .site-header { grid-template-columns: 1fr auto; }
   .site-header nav, .header-diagnostic { display: none; }
-  .mobile-menu { display: block; color: var(--lime); }
+  .mobile-menu { display: flex; color: var(--lime); }
   .hero { grid-template-columns: 1fr .65fr; }
   .hero-copy { padding-right: 30px; }
   .hero-system { margin-left: 30px; }

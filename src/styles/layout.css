@@ -19,7 +19,7 @@
 .site-header nav a:hover { color: #fff; }
 .site-header nav a:hover::after { transform: scaleX(1); }
 .header-diagnostic { justify-self: end; display: flex; align-items: center; gap: 8px; color: var(--lime); font-size: 13px; font-weight: 850; }
-.mobile-menu { display: none; }
+.mobile-menu { display: none; align-items: center; gap: 6px; min-height: 44px; font-size: 12px; font-weight: 850; }
 
 .hero {
   position: relative;
@@ -204,7 +204,7 @@
 .site-footer { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px 34px; padding: 55px max(40px, calc((100vw - 1280px) / 2)); background: var(--navy); color: rgb(255 255 255 / 65%); font-size: 12px; }
 .site-footer .brand { color: #fff; }
 .site-footer p { margin: 0; }
-.site-footer button { border: 0; padding: 0; background: none; cursor: pointer; color: inherit; }
+.site-footer button { justify-self: start; min-height: 44px; border: 0; padding: 10px 0; background: none; cursor: pointer; color: inherit; }
 .site-footer small { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 15%); }
 
 .privacy-modal-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(2 8 27 / 82%); backdrop-filter: blur(8px); }

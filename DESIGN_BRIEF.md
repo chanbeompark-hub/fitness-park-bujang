@@ -147,8 +147,14 @@
 
 - Composition and hierarchy: 9/9 — 히어로 약속, 오른쪽 OS 인덱스, 교차 배치 트랙이 브랜드 고유의 구조를 형성
 - Brand fidelity and differentiation: 9/9 — 네이비/로열 블루/화이트/라임의 공간 역할과 SUIT 굵기 체계가 전 구간에서 일관됨
-- Responsive transformation: 9/9 — 320/360/390/430px에서 가로 넘침 없이 레일·인덱스·트랙이 세로 흐름으로 전환
+- Responsive transformation: 9/9 — 320/360/390/430px 가로 넘침 검사, Playwright `scrollbar-gutter: stable` 근사 검사, Windows 인앱 브라우저 320px 실측을 모두 확인
 - Interaction and motion: 8/9 — 첫 화면 5단계 진입, viewport reveal, 선택·hover·점수 막대 피드백과 reduced-motion 대체 제공
-- Readability and accessibility: 8/9 — 본문 1.7 이상 행간, 명시적 focus ring, 익명 결과 우선, 접근 가능한 dialog와 오류 메시지 제공
+- Readability and accessibility: 9/9 — 본문 1.7 이상 행간, 44px 모바일 행동 영역, 명시적 focus ring, 모달 Tab 순환·초점 이동·복귀, 익명 결과 우선, 접근 가능한 dialog와 오류 메시지 제공
 - Copy and evidence integrity: 9/9 — 근거 없는 성과 수치 없이 문제→구축→인사이트로 사례를 표기
-- Total: 52/54
+- Total: 53/54
+
+### Final review additions
+
+- 모바일 상단의 관습적으로 오해될 수 있는 메뉴 아이콘을 실제 동작과 일치하는 `무료 진단 ↗` 텍스트 행동으로 교체
+- 320px Windows 고정 스크롤바 환경에서 `body` 최소 폭 충돌을 제거하고 실측 `scrollWidth === clientWidth` 확인
+- 개인정보 처리방침 내부에서 Tab/Shift+Tab 초점을 순환하고, 열기 시 닫기 버튼으로 이동하며 닫기·Escape 후 원래 버튼으로 복귀하고 배경 스크롤을 잠그도록 보강
