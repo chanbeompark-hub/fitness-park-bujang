@@ -1,7 +1,20 @@
 :root {
   font-family: 'SUIT Variable', SUIT, system-ui, sans-serif;
   color: #06143d;
-  background: #ffffff;
+  background: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --navy: #06143d;
+  --navy-2: #0a1d56;
+  --blue: #0647ff;
+  --blue-dark: #0037d6;
+  --lime: #b9ff35;
+  --white: #fff;
+  --ice: #f2f6ff;
+  --line: #cfdaee;
+  --muted: #61708f;
+  --ink: #06143d;
+  --shadow: 0 22px 65px rgb(6 20 61 / 14%);
+  --page: min(1280px, calc(100vw - 80px));
+  --section-y: clamp(96px, 11vw, 168px);
 }

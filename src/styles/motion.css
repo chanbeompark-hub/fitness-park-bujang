@@ -1,0 +1,17 @@
+@keyframes heroLine {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.hero-system { transform-origin: left; animation: heroLine .9s .45s both cubic-bezier(.2,.8,.2,1); }
+.hero-system li { transition: padding .22s ease, background .22s ease; }
+.hero-system li:hover { padding-right: 8px; padding-left: 8px; background: rgb(255 255 255 / 5%); }
+.track { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.track:hover { transform: translateY(-7px); }
+.ecosystem-node { transition: background .3s ease; }
+.ecosystem-node:hover { background: #123386; }
+.node-discover:hover { background: var(--blue-dark); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-system { animation: none; }
+}

@@ -7,6 +7,7 @@ import { Hero } from '../components/Hero'
 import { PlatformEcosystem } from '../components/PlatformEcosystem'
 import { Problems } from '../components/Problems'
 import { Programs } from '../components/Programs'
+import { Reveal } from '../components/Reveal'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { Diagnostic } from '../features/diagnostic/Diagnostic'
@@ -17,15 +18,15 @@ export function App() {
       <SiteHeader />
       <main>
         <Hero />
-        <Problems />
-        <AudienceTracks />
-        <GrowthLoop />
-        <PlatformEcosystem />
-        <CaseStudies />
-        <Diagnostic />
-        <Programs />
-        <About />
-        <FinalCta />
+        <Reveal><Problems /></Reveal>
+        <Reveal><AudienceTracks /></Reveal>
+        <Reveal><GrowthLoop /></Reveal>
+        <Reveal><PlatformEcosystem /></Reveal>
+        <Reveal><CaseStudies /></Reveal>
+        <Reveal><Diagnostic /></Reveal>
+        <Reveal><Programs /></Reveal>
+        <Reveal><About /></Reveal>
+        <Reveal><FinalCta /></Reveal>
       </main>
       <SiteFooter />
     </>
