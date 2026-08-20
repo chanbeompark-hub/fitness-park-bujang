@@ -19,6 +19,7 @@ export function PrivacyPanel({
           <div><dt>처리자</dt><dd>박부장</dd></div>
           <div><dt>목적</dt><dd>개인별 진단 결과 저장, 상담 연결, 문의 대응</dd></div>
           <div><dt>항목</dt><dd>이름, 연락처, 고객 유형, 진단 응답과 점수</dd></div>
+          <div><dt>자동수집</dt><dd>남용 방지용 접속 요청 지문 해시(최대 2일)</dd></div>
           <div><dt>보유기간</dt><dd>수집일로부터 1년</dd></div>
         </dl>
         <p>동의를 거부할 수 있습니다. 거부 시 DB 저장과 상담 연결은 제공되지 않지만 기본 진단 결과는 확인할 수 있습니다.</p>

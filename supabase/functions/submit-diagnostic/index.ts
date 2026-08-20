@@ -1,7 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readLimitedBody, validateSubmission } from './validation.ts'
 
-const consentVersion = 'privacy-consent-v1-2026-08-20'
-const categories = ['acquisition', 'content', 'conversion', 'crm', 'retention'] as const
 const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
@@ -23,25 +22,26 @@ function json(status: number, body: unknown, origin: string | null) {
   })
 }
 
-function isValidPayload(value: Record<string, unknown>) {
-  const name = typeof value.name === 'string' ? value.name.trim() : ''
-  const phone = typeof value.phone === 'string' ? value.phone.replace(/\D/g, '') : ''
-  const scores = value.categoryScores as Record<string, unknown> | undefined
-  const answers = value.answers as Record<string, unknown> | undefined
-  const validScores = scores && categories.every((category) => Number.isInteger(scores[category]) && Number(scores[category]) >= 0 && Number(scores[category]) <= 20)
-  const validAnswers = answers && Object.keys(answers).length === 10 && Object.values(answers).every((answer) => [0, 5, 10].includes(Number(answer)))
+function getSecretKey() {
+  const keyMap = Deno.env.get('SUPABASE_SECRET_KEYS')
+  if (keyMap) {
+    try {
+      const parsed = JSON.parse(keyMap) as Record<string, string>
+      if (parsed.default) return parsed.default
+      const firstKey = Object.values(parsed)[0]
+      if (firstKey) return firstKey
+    } catch {
+      // Fall through to legacy/local variables.
+    }
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')
+}
 
-  return name.length >= 2 && name.length <= 30
-    && /^0\d{9,10}$/.test(phone)
-    && ['owner', 'trainer'].includes(String(value.audience))
-    && Number.isInteger(value.totalScore) && Number(value.totalScore) >= 0 && Number(value.totalScore) <= 100
-    && categories.includes(value.weakestCategory as typeof categories[number])
-    && validScores
-    && validAnswers
-    && value.requiredConsent === true
-    && typeof value.marketingConsent === 'boolean'
-    && value.consentVersion === consentVersion
-    && value.website === ''
+async function fingerprintRequest(request: Request, salt: string) {
+  const forwardedFor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const encoded = new TextEncoder().encode(`${salt}|${forwardedFor}`)
+  const digest = await crypto.subtle.digest('SHA-256', encoded)
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 Deno.serve(async (request) => {
@@ -49,34 +49,53 @@ Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) })
   if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' }, origin)
   if (origin && !allowedOrigins.includes(origin)) return json(403, { error: 'origin_not_allowed' }, origin)
-  if (Number(request.headers.get('Content-Length') ?? 0) > 20_000) return json(413, { error: 'payload_too_large' }, origin)
+  const declaredLength = Number(request.headers.get('content-length') ?? 0)
+  if (Number.isFinite(declaredLength) && declaredLength > 20_000) return json(413, { error: 'payload_too_large' }, origin)
 
-  let body: Record<string, unknown>
+  let rawBody: string | null
   try {
-    body = await request.json()
+    rawBody = await readLimitedBody(request.body, 20_000)
+  } catch {
+    return json(400, { error: 'invalid_body' }, origin)
+  }
+  if (rawBody === null) return json(413, { error: 'payload_too_large' }, origin)
+
+  let body: unknown
+  try {
+    body = JSON.parse(rawBody)
   } catch {
     return json(400, { error: 'invalid_json' }, origin)
   }
-  if (!isValidPayload(body)) return json(400, { error: 'invalid_payload' }, origin)
+  const submission = validateSubmission(body)
+  if (!submission) return json(400, { error: 'invalid_payload' }, origin)
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
-  const secretKey = Deno.env.get('SUPABASE_SECRET_KEY')
+  const secretKey = getSecretKey()
   if (!supabaseUrl || !secretKey) return json(503, { error: 'storage_unavailable' }, origin)
 
   const client = createClient(supabaseUrl, secretKey, { auth: { persistSession: false } })
+  const rateLimitSalt = Deno.env.get('RATE_LIMIT_SALT') ?? secretKey
+  const fingerprintHash = await fingerprintRequest(request, rateLimitSalt)
+  const { data: allowed, error: rateLimitError } = await client.rpc('allow_diagnostic_submission', {
+    p_fingerprint_hash: fingerprintHash,
+    p_limit: 5,
+  })
+  if (rateLimitError) return json(503, { error: 'rate_limit_unavailable' }, origin)
+  if (!allowed) return json(429, { error: 'rate_limited' }, origin)
+
   const { data, error } = await client
     .from('diagnostic_leads')
     .insert({
-      name: String(body.name).trim(),
-      phone: String(body.phone).replace(/\D/g, ''),
-      audience: body.audience,
-      total_score: body.totalScore,
-      category_scores: body.categoryScores,
-      weakest_category: body.weakestCategory,
-      answers: body.answers,
+      name: submission.name,
+      phone: submission.phone,
+      audience: submission.audience,
+      total_score: submission.totalScore,
+      category_scores: submission.categoryScores,
+      weakest_category: submission.weakestCategory,
+      answers: submission.answers,
       required_consent: true,
-      marketing_consent: body.marketingConsent,
-      consent_version: body.consentVersion,
+      marketing_consent: submission.marketingConsent,
+      consent_version: submission.consentVersion,
     })
     .select('id')
     .single()

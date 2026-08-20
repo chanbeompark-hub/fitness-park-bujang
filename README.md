@@ -33,13 +33,13 @@ supabase db push
 supabase functions deploy submit-diagnostic --no-verify-jwt
 ```
 
-4. Edge Function의 허용 출처를 실제 운영 도메인으로 설정합니다. 여러 도메인은 쉼표로 구분합니다.
+4. Edge Function의 허용 출처와 요청 지문 해시에 사용할 충분히 긴 무작위 salt를 설정합니다. 여러 도메인은 쉼표로 구분합니다.
 
 ```bash
-supabase secrets set ALLOWED_ORIGINS=https://YOUR_DOMAIN.example
+supabase secrets set ALLOWED_ORIGINS=https://YOUR_DOMAIN.example RATE_LIMIT_SALT=YOUR_LONG_RANDOM_VALUE
 ```
 
-Supabase가 Function 런타임에 제공하는 `SUPABASE_URL`과 `SUPABASE_SECRET_KEY`를 사용합니다. `SUPABASE_SECRET_KEY` 또는 service role 키를 `VITE_` 변수에 넣으면 안 됩니다.
+Supabase가 Function 런타임에 제공하는 `SUPABASE_URL`과 `SUPABASE_SECRET_KEYS`를 사용하며, 레거시 프로젝트에서는 `SUPABASE_SERVICE_ROLE_KEY`로 자동 대체됩니다. 이 서버 전용 키를 `VITE_` 변수에 넣으면 안 됩니다.
 
 5. `.env.example`을 `.env.local`로 복사한 뒤 배포된 함수 URL을 지정합니다.
 
@@ -47,7 +47,7 @@ Supabase가 Function 런타임에 제공하는 `SUPABASE_URL`과 `SUPABASE_SECRE
 VITE_LEAD_ENDPOINT=https://YOUR_PROJECT_REF.supabase.co/functions/v1/submit-diagnostic
 ```
 
-6. Supabase SQL Editor에서 `cron.job`의 `delete-expired-diagnostic-leads` 작업이 등록됐는지 확인합니다. 매일 만료된 데이터가 삭제됩니다.
+6. Supabase SQL Editor에서 `cron.job`의 `delete-expired-diagnostic-leads`와 `delete-expired-diagnostic-rate-limits` 작업이 등록됐는지 확인합니다. 매일 만료된 진단과 오래된 요청 제한 기록이 삭제됩니다.
 
 DB가 연결되지 않은 상태에서는 개인정보가 저장되지 않으며, 화면에 저장 실패 안내가 표시되고 익명 진단 결과는 유지됩니다.
 
@@ -63,6 +63,7 @@ DB가 연결되지 않은 상태에서는 개인정보가 저장되지 않으며
 
 - 실제 운영 도메인을 `ALLOWED_ORIGINS`에 등록
 - 진단 결과 저장이 Supabase에 정상 반영되는지 확인
+- 같은 브라우저·네트워크에서 시간당 5회를 초과하면 HTTP 429가 반환되는지 확인
 - 개인정보 열람·삭제 요청 처리 절차 마련
 - 사이트 운영 주체의 실제 상호·주소·연락처가 추가로 필요한지 법률 전문가에게 검토
 - 네이버폼 링크와 교육 모집 상태 확인
