@@ -11,7 +11,11 @@
 .ecosystem-node { transition: background .3s ease; }
 .ecosystem-node:hover { background: #123386; }
 .node-discover:hover { background: var(--blue-dark); }
+.hero-cutout { transition: transform 1.1s cubic-bezier(.2,.8,.2,1), filter .45s ease; }
+.hero-visual:hover .hero-cutout { transform: translateY(-5px); filter: brightness(1.1) saturate(1.05) drop-shadow(0 38px 52px rgb(0 0 0 / 38%)); }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-system { animation: none; }
+  .hero-cutout, .section-cutout { transition: none; transform: none !important; }
+  .hero-visual:hover .hero-cutout { transform: none; }
 }

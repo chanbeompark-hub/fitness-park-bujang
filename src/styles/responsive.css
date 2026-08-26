@@ -3,9 +3,8 @@
   .site-header { grid-template-columns: 1fr auto; }
   .site-header nav, .header-diagnostic { display: none; }
   .mobile-menu { display: flex; color: var(--lime); }
-  .hero { grid-template-columns: 1fr .65fr; }
-  .hero-copy { padding-right: 30px; }
-  .hero-system { margin-left: 30px; }
+  .hero { grid-template-columns: 1fr .72fr; }
+  .hero-system { left: -54px; }
   .tracks { grid-template-columns: 1fr 1fr; }
   .tracks > .section-heading { grid-column: 1 / -1; margin-bottom: 40px; }
   .track-owner { margin-top: 70px; }
@@ -19,6 +18,7 @@
   .diagnostic { grid-template-columns: 1fr; }
   .diagnostic > .section-heading { position: static; }
   .audience-selector, .question-panel, .result-layout { grid-column: 1; }
+  .about { grid-template-columns: .8fr 1.2fr; }
 }
 
 @media (max-width: 760px) {
@@ -27,16 +27,31 @@
   .section-light, .tracks, .ecosystem, .diagnostic, .programs, .about, .final-cta { padding-right: 20px; padding-left: 20px; }
   .section-heading h2 { margin-bottom: 22px; font-size: clamp(40px, 12vw, 58px); line-height: 1.12; }
   .site-header { height: 68px; }
-  .hero { display: block; min-height: 780px; padding: 120px 20px 78px; }
+  .hero { display: block; min-height: 1010px; padding: 104px 20px 72px; }
   .hero::before { display: none; }
   .hero::after { top: -170px; right: -330px; width: 600px; height: 600px; }
   .hero-copy { padding-right: 0; }
-  .hero h1 { font-size: clamp(55px, 16.8vw, 78px); line-height: .99; }
-  .hero-lead { max-width: 560px; font-size: 17px; line-height: 1.75; }
+  .hero h1 { margin-bottom: 24px; font-size: clamp(50px, 15.2vw, 72px); line-height: .98; }
+  .hero-lead { max-width: 560px; margin-bottom: 26px; font-size: 16px; line-height: 1.72; }
   .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .hero-system { margin: 72px 0 0; }
-  .hero-system li { padding: 10px 0; }
-  .hero-system li b { font-size: 15px; }
+  .hero-visual { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; width: 100%; min-height: 530px; }
+  .hero-cutout { right: -4px; bottom: -130px; height: 560px; max-height: none; opacity: .94; }
+  .hero-halo { top: 7%; right: -34%; width: 108%; opacity: .72; }
+  .hero-person-label { top: 50px; right: 20px; width: 300px; }
+  .hero-person-label strong { font-size: 14px; }
+  .hero-platform-map { top: 130px; left: 20px; width: 205px; }
+  .platform-map-title { font-size: 7px; }
+  .hero-platform-map ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+  .hero-platform-map li { grid-template-columns: 23px 1fr; min-height: 48px; padding: 0 6px; border: 1px solid rgb(255 255 255 / 14%); background: rgb(6 20 61 / 86%); }
+  .hero-platform-map li:hover { padding: 0 6px; }
+  .hero-platform-map li > span { width: 22px; height: 22px; }
+  .hero-platform-map li b { font-size: 9px; }
+  .hero-platform-map li small, .hero-platform-map li em { display: none; }
+  .hero-system { right: 20px; bottom: 16px; left: 20px; padding-right: 10px; padding-left: 10px; }
+  .hero-system li { grid-template-columns: 1fr; gap: 7px; padding: 10px 6px 5px; }
+  .hero-system li > span { font-size: 9px; }
+  .hero-system li b { overflow: hidden; font-size: 10px; text-overflow: ellipsis; }
+  .hero-system li small { display: none; }
   .hero-index { display: none; }
   .problems { display: block; }
   .problem-list { padding-top: 40px; }
@@ -68,11 +83,13 @@
   .diagnostic { gap: 48px; }
   .result-layout { grid-template-columns: 1fr; }
   .program-list { display: block; background: none; }
+  .program-cutout { top: 76px; right: -118px; height: 440px; opacity: .12; }
   .program-list article { min-height: 0; }
   .program-list article:last-child { margin-top: 1px; }
   .program-list p { min-height: 0; margin-bottom: 45px; }
   .about { display: block; }
   .about-mark { top: 160px; font-size: 88vw; }
+  .about-cutout { right: -34px; bottom: -30px; left: auto; height: 62%; opacity: .075; }
   .about-story { padding-top: 38px; }
   .about-story blockquote { margin: 42px 0; padding-left: 24px; }
   .final-cta { min-height: 620px; }
@@ -85,6 +102,9 @@
   .hero-actions { grid-template-columns: 1fr; }
   .hero-actions .button { width: 100%; }
   .hero-system li div { align-items: flex-start; flex-direction: column; gap: 1px; }
+  .hero { min-height: 1110px; }
+  .hero-system { right: 12px; left: 12px; }
+  .hero-cutout { right: -14px; bottom: -130px; height: 560px; }
   .track { padding-right: 22px; padding-left: 22px; }
   .track-owner { margin-right: 18px; }
   .track-trainer { margin-left: 18px; }
@@ -100,4 +120,12 @@
   .case-index article { grid-template-columns: 52px 1fr; gap: 10px; }
   .category-bars > div { grid-template-columns: 68px 1fr 32px; }
   .final-cta .button { width: 100%; }
+}
+
+@media (max-width: 360px) {
+  .hero { min-height: 1120px; }
+  .hero-platform-map { top: 120px; width: 160px; }
+  .hero-platform-map ul { grid-template-columns: 1fr; }
+  .hero-platform-map li { min-height: 36px; }
+  .hero-cutout { right: -45px; }
 }

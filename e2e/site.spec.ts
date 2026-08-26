@@ -17,6 +17,86 @@ test('desktop opening frame has the approved brand hierarchy', async ({ page }) 
   expect(styles.headingSize).toBeGreaterThanOrEqual(64)
 })
 
+test('desktop hero gives the portrait visual authority without covering it with the system rail', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.waitForTimeout(1200)
+
+  const cutoutBox = await page.locator('.hero-cutout').boundingBox()
+  const systemBox = await page.locator('.hero-system').boundingBox()
+  expect(cutoutBox).not.toBeNull()
+  expect(systemBox).not.toBeNull()
+  expect(cutoutBox!.width).toBeGreaterThanOrEqual(220)
+  expect(systemBox!.height).toBeLessThanOrEqual(170)
+})
+
+test('desktop platform map fills the portrait-side whitespace without covering the person', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+
+  const map = page.getByRole('list', { name: '박부장 마케팅 플랫폼 운영 범위' })
+  await expect(map.getByRole('listitem')).toHaveCount(6)
+  const mapBox = await map.boundingBox()
+  const cutoutBox = await page.locator('.hero-cutout').boundingBox()
+  expect(mapBox).not.toBeNull()
+  expect(cutoutBox).not.toBeNull()
+  expect(mapBox!.x + mapBox!.width).toBeLessThanOrEqual(cutoutBox!.x)
+})
+
+test('mobile hero reveals the person before the compact growth rail', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 844 })
+  await page.goto('/')
+  await page.waitForTimeout(1200)
+
+  const cutoutBox = await page.locator('.hero-cutout').boundingBox()
+  const systemBox = await page.locator('.hero-system').boundingBox()
+  const proofBox = await page.locator('.hero-person-label').boundingBox()
+  const secondaryActionBox = await page.locator('.hero-actions .button').nth(1).boundingBox()
+  const platformMapBox = await page.getByRole('list', { name: '박부장 마케팅 플랫폼 운영 범위' }).boundingBox()
+  expect(cutoutBox).not.toBeNull()
+  expect(systemBox).not.toBeNull()
+  expect(proofBox).not.toBeNull()
+  expect(secondaryActionBox).not.toBeNull()
+  expect(platformMapBox).not.toBeNull()
+  expect(cutoutBox!.y).toBeGreaterThanOrEqual(secondaryActionBox!.y + secondaryActionBox!.height + 24)
+  expect(proofBox!.y).toBeGreaterThanOrEqual(secondaryActionBox!.y + secondaryActionBox!.height + 24)
+  expect(platformMapBox!.y).toBeGreaterThanOrEqual(secondaryActionBox!.y + secondaryActionBox!.height + 70)
+  expect(platformMapBox!.x + platformMapBox!.width).toBeLessThanOrEqual(cutoutBox!.x + 8)
+  expect(cutoutBox!.y).toBeLessThan(700)
+  expect(systemBox!.y - cutoutBox!.y).toBeGreaterThanOrEqual(170)
+  await expect(page.getByText('현장 기반 운영자 · 마케팅 교육자')).toBeVisible()
+})
+
+test('supporting people remain restrained watermarks on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+
+  const programCutout = page.locator('.program-cutout')
+  await programCutout.scrollIntoViewIfNeeded()
+  await expect.poll(async () => Number(await programCutout.evaluate((element) => getComputedStyle(element).opacity))).toBeLessThanOrEqual(.13)
+
+  const aboutCutout = page.locator('.about-cutout')
+  await aboutCutout.scrollIntoViewIfNeeded()
+  await expect.poll(async () => Number(await aboutCutout.evaluate((element) => getComputedStyle(element).opacity))).toBeLessThanOrEqual(.08)
+})
+
+test('transparent people cutouts replace the rectangular field-photo cards', async ({ page }) => {
+  await page.goto('/')
+
+  const heroPortrait = page.getByRole('img', { name: '박부장 피트니스 마케팅 교육자 프로필' })
+  await expect(heroPortrait).toBeVisible()
+  expect(await heroPortrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+
+  await expect(page.locator('.field-photo')).toHaveCount(0)
+  const cutouts = page.locator('.portrait-cutout')
+  await expect(cutouts).toHaveCount(3)
+  for (let index = 0; index < 3; index += 1) {
+    const cutout = cutouts.nth(index)
+    await cutout.scrollIntoViewIfNeeded()
+    await expect.poll(() => cutout.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+  }
+})
+
 for (const width of [320, 360, 390, 430]) {
   test(`mobile ${width}px has no horizontal overflow`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
@@ -27,6 +107,16 @@ for (const width of [320, 360, 390, 430]) {
       clientWidth: document.documentElement.clientWidth,
     }))
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
+    const platformMapBox = await page.getByRole('list', { name: '박부장 마케팅 플랫폼 운영 범위' }).boundingBox()
+    const portraitBox = await page.locator('.hero-cutout').boundingBox()
+    const proofBox = await page.locator('.hero-person-label').boundingBox()
+    const secondaryActionBox = await page.locator('.hero-actions .button').nth(1).boundingBox()
+    expect(platformMapBox).not.toBeNull()
+    expect(portraitBox).not.toBeNull()
+    expect(proofBox).not.toBeNull()
+    expect(secondaryActionBox).not.toBeNull()
+    expect(platformMapBox!.x + platformMapBox!.width).toBeLessThanOrEqual(portraitBox!.x + 8)
+    expect(proofBox!.y).toBeGreaterThanOrEqual(secondaryActionBox!.y + secondaryActionBox!.height + 24)
   })
 }
 
@@ -46,6 +136,12 @@ test('reduced motion removes smooth scrolling', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto')
+
+  const watermarkCutout = page.locator('.section-cutout').first()
+  await watermarkCutout.scrollIntoViewIfNeeded()
+  await expect(watermarkCutout).toHaveCSS('transform', 'none')
+
+  await expect(page.locator('.hero-cutout')).toHaveCSS('transform', 'none')
 })
 
 test('320px layout does not force a wider body and keeps the privacy control touch friendly', async ({ page }) => {

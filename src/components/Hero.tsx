@@ -1,6 +1,16 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, AtSign, Camera, FileText, MapPin, MessageCircle, Presentation } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { growthLoop } from '../app/content'
+import profileImage from '../assets/cutouts/park-bujang-hero-transparent.png'
+
+const marketingPlatforms = [
+  { name: '마케팅 툴 교육', role: '실전 운영 설계', icon: Presentation, featured: true },
+  { name: '블로그', role: '콘텐츠 검색', icon: FileText },
+  { name: '네이버 플레이스', role: '지역 발견', icon: MapPin },
+  { name: '당근', role: '로컬 소식', icon: MessageCircle },
+  { name: 'Threads', role: '대화 유입', icon: AtSign },
+  { name: 'Instagram', role: '비주얼 신뢰', icon: Camera },
+]
 
 export function Hero() {
   const reduceMotion = useReducedMotion()
@@ -21,17 +31,43 @@ export function Hero() {
           <a className="button button-ghost" href="#cases">구축 사례 보기 <ArrowDown size={18} /></a>
         </motion.div>
       </div>
-      <motion.div className="hero-system" aria-label="FITNESS GROWTH LOOP 요약" {...enter(.5)}>
-        <div className="system-top"><span>FITNESS GROWTH</span><b>OS / 01</b></div>
-        <ol>
-          {growthLoop.map((step, index) => (
-            <li key={step.key}>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <div><b>{step.key}</b><small>{step.title}</small></div>
-            </li>
-          ))}
-        </ol>
-        <p>유입에서 소개까지 끊기지 않는 하나의 운영 체계</p>
+      <motion.div className="hero-visual" {...enter(.48)}>
+        <div className="hero-halo" aria-hidden="true" />
+        <img
+          className="portrait-cutout hero-cutout"
+          src={profileImage}
+          alt="박부장 피트니스 마케팅 교육자 프로필"
+          fetchPriority="high"
+          decoding="async"
+        />
+        <div className="hero-person-label">
+          <span>PARK BUJANG / FITNESS BUSINESS OPERATOR</span>
+          <strong>현장 기반 운영자 · 마케팅 교육자</strong>
+          <small>센터 운영 · 트레이너 마케팅 · 시스템 교육</small>
+        </div>
+        <div className="hero-platform-map">
+          <div className="platform-map-title" aria-hidden="true"><span>MARKETING PLATFORM MAP</span><b>06 MODULES</b></div>
+          <ul aria-label="박부장 마케팅 플랫폼 운영 범위">
+            {marketingPlatforms.map(({ name, role, icon: Icon, featured }, index) => (
+              <li key={name} className={featured ? 'is-featured' : undefined}>
+                <span><Icon size={15} strokeWidth={1.8} /></span>
+                <div><b>{name}</b><small>{role}</small></div>
+                <em>{String(index + 1).padStart(2, '0')}</em>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="hero-system" aria-label="FITNESS GROWTH LOOP 요약">
+          <div className="system-top"><span>FITNESS GROWTH LOOP</span><b>OS / 01</b></div>
+          <ol>
+            {growthLoop.map((step, index) => (
+              <li key={step.key}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <div><b>{step.key}</b><small>{step.title}</small></div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </motion.div>
       <div className="hero-index" aria-hidden="true">PARK<br />BUJANG</div>
     </section>
